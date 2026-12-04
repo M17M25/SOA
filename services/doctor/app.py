@@ -2,12 +2,23 @@
 from flask import Flask, jsonify, request
 import mysql.connector
 import config
+from datetime import datetime
 
 app = Flask(__name__)
+
+# Standard error response
+def error_response(code, message, status):
+    return jsonify({
+        "error": {
+            "code": code,
+            "message": message
+        }
+    }), status
 
 
 # Database connection
 def get_db_connection():
+
     try:
         connection = mysql.connector.connect(**config.DB_CONFIG)
         return connection
@@ -27,13 +38,18 @@ def health():
 
  # doctors endpoint
 
+
 # Get all doctors or filter by specialty
 @app.route('/api/doctors', methods=['GET'])
 def get_doctors():
     connection = get_db_connection()
 
     if connection is None:
-        return jsonify({"error": "Database connection failed"}), 500
+        return  error_response(
+            "INTERNAL_SERVER_ERROR",
+            "Database connection failed",
+            500
+        )
 
     cursor = connection.cursor(dictionary=True)
 
@@ -49,10 +65,14 @@ def get_doctors():
 
     doctors = cursor.fetchall()
 
+    for doctor in doctors:
+        doctor['consultation_fee'] = float(doctor['consultation_fee'])
+
     cursor.close()
     connection.close()
 
     return jsonify(doctors), 200
+
 
 
 # Get one doctor by ID
@@ -61,7 +81,11 @@ def get_doctor(doctor_id):
     connection = get_db_connection()
 
     if connection is None:
-        return jsonify({"error": "Database connection failed"}), 500
+        return  error_response(
+            "INTERNAL_SERVER_ERROR",
+            "Database connection failed",
+            500
+        )
 
     cursor = connection.cursor(dictionary=True)
 
@@ -76,9 +100,16 @@ def get_doctor(doctor_id):
     connection.close()
 
     if doctor is None:
-        return jsonify({"error": "Doctor not found"}), 404
+        return error_response(
+            "NOT_FOUND",
+            f"Doctor {doctor_id} not found",
+            404
+        )
+
+    doctor['consultation_fee'] = float(doctor['consultation_fee'])
 
     return jsonify(doctor), 200
+
 
 
 # Get available slots for a doctor
@@ -87,7 +118,11 @@ def get_doctor_slots(doctor_id):
     connection = get_db_connection()
 
     if connection is None:
-        return jsonify({"error": "Database connection failed"}), 500
+        return  error_response(
+            "INTERNAL_SERVER_ERROR",
+            "Database connection failed",
+            500
+        )
 
     cursor = connection.cursor(dictionary=True)
 
@@ -102,7 +137,11 @@ def get_doctor_slots(doctor_id):
     if doctor is None:
         cursor.close()
         connection.close()
-        return jsonify({"error": "Doctor not found"}), 404
+        return error_response(
+            "NOT_FOUND",
+            f"Doctor {doctor_id} not found",
+            404
+        )
 
     # Get the date from the URL, if provided
     slot_date = request.args.get('date')
@@ -130,12 +169,17 @@ def get_doctor_slots(doctor_id):
         )
 
     slots = cursor.fetchall()
+
     for slot in slots:
-        slot['start_time'] = str(slot['start_time'])
+        slot['slot_date'] = slot['slot_date'].isoformat()
+        slot['start_time'] = (datetime.min + slot['start_time']).strftime('%H:%M')
+
     cursor.close()
     connection.close()
 
     return jsonify(slots), 200
+
+
 
 
 # Get one slot by ID
@@ -144,7 +188,11 @@ def get_slot(slot_id):
     connection = get_db_connection()
 
     if connection is None:
-        return jsonify({"error": "Database connection failed"}), 500
+        return  error_response(
+            "INTERNAL_SERVER_ERROR",
+            "Database connection failed",
+            500
+        )
 
     cursor = connection.cursor(dictionary=True)
 
@@ -159,9 +207,14 @@ def get_slot(slot_id):
     connection.close()
 
     if slot is None:
-        return jsonify({"error": "Slot not found"}), 404
+        return error_response(
+            "NOT_FOUND",
+            f"Slot {slot_id} not found",
+            404
+        )
 
-    slot['start_time'] = str(slot['start_time'])
+    slot['slot_date'] = slot['slot_date'].isoformat()
+    slot['start_time'] = (datetime.min + slot['start_time']).strftime('%H:%M')
 
     return jsonify(slot), 200
 
@@ -173,7 +226,11 @@ def reserve_slot(slot_id):
     connection = get_db_connection()
 
     if connection is None:
-        return jsonify({"error": "Database connection failed"}), 500
+        return  error_response(
+            "INTERNAL_SERVER_ERROR",
+            "Database connection failed",
+            500
+        )
 
     cursor = connection.cursor(dictionary=True)
 
@@ -200,14 +257,23 @@ def reserve_slot(slot_id):
         connection.close()
 
         if slot is None:
-            return jsonify({"error": "Slot not found"}), 404
+            return error_response(
+                "NOT_FOUND",
+                f"Slot {slot_id} not found",
+                404
+            )
 
-        return jsonify({"error": "SLOT_NOT_AVAILABLE"}), 409
+        return error_response(
+            "SLOT_NOT_AVAILABLE",
+            f"Slot {slot_id} is already booked",
+            409
+        )
 
     cursor.close()
     connection.close()
 
     return jsonify({"message": "Slot reserved successfully"}), 200
+
 
 
 # Release an appointment slot
@@ -216,7 +282,11 @@ def release_slot(slot_id):
     connection = get_db_connection()
 
     if connection is None:
-        return jsonify({"error": "Database connection failed"}), 500
+        return error_response(
+            "INTERNAL_SERVER_ERROR",
+            "Database connection failed",
+            500
+        )
 
     cursor = connection.cursor(dictionary=True)
 
@@ -230,12 +300,20 @@ def release_slot(slot_id):
     if slot is None:
         cursor.close()
         connection.close()
-        return jsonify({"error": "Slot not found"}), 404
+        return error_response(
+            "NOT_FOUND",
+            f"Slot {slot_id} not found",
+            404
+        )
 
     if slot['status'] != 'BOOKED':
         cursor.close()
         connection.close()
-        return jsonify({"error": "INVALID_STATUS"}), 409
+        return error_response(
+            "INVALID_STATUS",
+            f"Slot {slot_id} is not booked",
+            409
+        )
 
     cursor.execute(
         "UPDATE slots SET status = 'AVAILABLE' WHERE slot_id = %s",

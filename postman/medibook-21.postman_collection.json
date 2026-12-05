@@ -1,13 +1,13 @@
 {
   "info": {
-    "name": "MediBook-T Phase 1",
+    "name": "MediBook-21 Phase 1",
     "description": "Phase 1 requests. Doctor & Schedule Service (port 5002). Patient and Billing requests are added as those services land.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "strictFormat",
-      "value": "false"
+      "value": "true"
     },
     {
       "key": "baseDoctor",
@@ -486,8 +486,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
-                  "pm.test(\"Slot status is BOOKED\", function () {",
-                  "  pm.expect(pm.response.json().status).to.eql(\"BOOKED\");",
+                  "pm.test(\"Reserve success message\", function () {",
+                  "  pm.expect(pm.response.json().message).to.eql(\"Slot reserved successfully\");",
                   "});"
                 ]
               }
@@ -601,8 +601,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
-                  "pm.test(\"Slot status is AVAILABLE\", function () {",
-                  "  pm.expect(pm.response.json().status).to.eql(\"AVAILABLE\");",
+                  "pm.test(\"Release success message\", function () {",
+                  "  pm.expect(pm.response.json().message).to.eql(\"Slot released successfully\");",
                   "});"
                 ]
               }

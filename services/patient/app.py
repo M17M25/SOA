@@ -119,7 +119,7 @@ def health():
     return jsonify({"service": "patient", "status": "UP"}), 200
 
 
-@app.post("/register")
+@app.post("/api/patients/register")
 def register_patient():
     data = get_json_body()
     if data is None:
@@ -178,7 +178,7 @@ def register_patient():
             connection.close()
 
 
-@app.post("/login")
+@app.post("/api/patients/login")
 def login_patient():
     data = get_json_body()
     if data is None:
@@ -217,7 +217,7 @@ def login_patient():
             connection.close()
 
 
-@app.get("/patients/<int:patient_id>")
+@app.get("/api/patients/<int:patient_id>")
 def get_patient(patient_id):
     connection = None
     cursor = None
@@ -246,15 +246,8 @@ def get_patient(patient_id):
             connection.close()
 
 
-@app.put("/visits")
-def update_visits():
-    data = get_json_body()
-    if data is None:
-        return error_response(400, "INVALID_JSON", "Request body must be a JSON object")
-
-    patient_id = data.get("patient_id")
-    if isinstance(patient_id, bool) or not isinstance(patient_id, int) or patient_id < 1:
-        return error_response(400, "VALIDATION_ERROR", "A valid patient_id is required")
+@app.put("/api/patients/<int:patient_id>/visits")
+def update_visits(patient_id):
 
     connection = None
     cursor = None

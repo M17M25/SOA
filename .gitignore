@@ -2,3 +2,10 @@ member1_spec.md
 SOA Project Clinic Appointment System V2.pdf
 __pycache__/
 .venv/
+venv/
+.env
+.env.*
+!.env.example
+target/
+build/
+dist/

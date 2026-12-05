@@ -48,3 +48,6 @@ Health checks:
 - `http://localhost:5005/health`
 
 Billing plan lookup: `http://localhost:5003/api/billing/plans/GOLD`
+
+                                                                    
+

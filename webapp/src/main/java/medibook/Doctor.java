@@ -1,7 +1,6 @@
-package com.medibook.model;
+package medibook;
 
-import com.medibook.util.Fmt;
-
+/** One doctor from the Doctor & Schedule service (Gson fills the fields). */
 public class Doctor {
     private int doctorId;
     private String name;

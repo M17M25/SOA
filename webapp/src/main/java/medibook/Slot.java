@@ -1,7 +1,6 @@
-package com.medibook.model;
+package medibook;
 
-import com.medibook.util.Fmt;
-
+/** One time slot from the Doctor & Schedule service. */
 public class Slot {
     private int slotId;
     private int doctorId;

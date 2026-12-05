@@ -1,4 +1,4 @@
-package com.medibook.util;
+package medibook;
 
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
@@ -6,7 +6,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Locale;
 
-/** Display helpers that accept both the spec formats and the current raw Flask output. */
+/** Display helpers: accept both the spec formats and raw Flask output. */
 public final class Fmt {
     private Fmt() {}
 

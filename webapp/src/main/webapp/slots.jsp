@@ -1,7 +1,16 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%-- Opened directly without a doctor? Back to the doctor list. --%>
-<c:if test="${empty requestScope.doctor}"><c:redirect url="/doctors"/></c:if>
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page import="java.util.*, medibook.Html, medibook.Doctor, medibook.Slot" %>
+<%
+    // Opened directly without a doctor? Back to the doctor list.
+    if (request.getAttribute("doctor") == null) {
+        response.sendRedirect(request.getContextPath() + "/doctors");
+        return;
+    }
+    String ctx = request.getContextPath();
+    Doctor doctor = (Doctor) request.getAttribute("doctor");
+    Map<String, List<Slot>> byDate = (Map<String, List<Slot>>) request.getAttribute("slotsByDate");
+    String selectedDate = (String) request.getAttribute("selectedDate");
+%>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -21,40 +30,35 @@
   </style>
 </head>
 <body>
-  <p><a href="${pageContext.request.contextPath}/doctors">&larr; All doctors</a></p>
-  <h1><c:out value="${doctor.name}"/></h1>
+  <p><a href="<%= ctx %>/doctors">&larr; All doctors</a></p>
+  <h1><%= Html.esc(doctor.getName()) %></h1>
   <p class="meta">
-    <c:out value="${doctor.specialty}"/> &middot; Room <c:out value="${doctor.room}"/>
-    &middot; Consultation fee <c:out value="${doctor.feeDisplay}"/>
+    <%= Html.esc(doctor.getSpecialty()) %> &middot; Room <%= Html.esc(doctor.getRoom()) %>
+    &middot; Consultation fee <%= Html.esc(doctor.getFeeDisplay()) %>
   </p>
 
-  <form method="get" action="${pageContext.request.contextPath}/slots">
-    <input type="hidden" name="doctor_id" value="${doctor.doctorId}">
+  <form method="get" action="<%= ctx %>/slots">
+    <input type="hidden" name="doctor_id" value="<%= doctor.getDoctorId() %>">
     <label for="date">Date:</label>
-    <input type="date" id="date" name="date" value="${selectedDate}">
+    <input type="date" id="date" name="date" value="<%= Html.esc(selectedDate) %>">
     <button type="submit">Filter</button>
-    <c:if test="${not empty selectedDate}">
-      <a href="${pageContext.request.contextPath}/slots?doctor_id=${doctor.doctorId}">Show all dates</a>
-    </c:if>
+    <% if (selectedDate != null && !selectedDate.isEmpty()) { %>
+      <a href="<%= ctx %>/slots?doctor_id=<%= doctor.getDoctorId() %>">Show all dates</a>
+    <% } %>
   </form>
 
-  <c:choose>
-    <c:when test="${empty slotsByDate}">
-      <p class="empty">No free slots right now.</p>
-    </c:when>
-    <c:otherwise>
-      <c:forEach var="entry" items="${slotsByDate}">
-        <h2><c:out value="${entry.key}"/></h2>
-        <div class="slots">
-          <c:forEach var="s" items="${entry.value}">
-            <%-- book.jsp / QuoteServlet are built in Phase 2 --%>
-            <a class="slot" href="${pageContext.request.contextPath}/quote?doctor_id=${doctor.doctorId}&slot_id=${s.slotId}">
-              <c:out value="${s.timeDisplay}"/>
-            </a>
-          </c:forEach>
-        </div>
-      </c:forEach>
-    </c:otherwise>
-  </c:choose>
+  <% if (byDate.isEmpty()) { %>
+    <p class="empty">No free slots right now.</p>
+  <% } else { %>
+    <% for (Map.Entry<String, List<Slot>> entry : byDate.entrySet()) { %>
+      <h2><%= Html.esc(entry.getKey()) %></h2>
+      <div class="slots">
+        <% for (Slot s : entry.getValue()) { %>
+          <%-- /quote (QuoteServlet + book.jsp) is built in Phase 2 --%>
+          <a class="slot" href="<%= ctx %>/quote?doctor_id=<%= doctor.getDoctorId() %>&slot_id=<%= s.getSlotId() %>"><%= Html.esc(s.getTimeDisplay()) %></a>
+        <% } %>
+      </div>
+    <% } %>
+  <% } %>
 </body>
 </html>

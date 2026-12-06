@@ -14,7 +14,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MediBook · Error</title>
+  <title>MediBook-21 · Error</title>
   <link rel="stylesheet" href="<%= ctx %>/css/style.css">
 </head>
 <body>

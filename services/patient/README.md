@@ -46,14 +46,14 @@ The Patient Service is available at `http://localhost:5004`.
 | Method | URL | Purpose |
 |---|---|---|
 | GET | `/health` | Service health |
-| POST | `/register` | Create a patient |
-| POST | `/login` | Check patient credentials |
-| GET | `/patients/{id}` | Return public patient details |
-| PUT | `/visits` | Increase completed visits by one |
+| POST | `/api/patients/register` | Create a patient |
+| POST | `/api/patients/login` | Check patient credentials |
+| GET | `/api/patients/{id}` | Return public patient details |
+| PUT | `/api/patients/{id}/visits` | Increase completed visits by one |
 
 ### Register patient
 
-Send JSON to `POST http://localhost:5004/register`:
+Send JSON to `POST http://localhost:5004/api/patients/register`:
 
 ```json
 {
@@ -69,7 +69,7 @@ Use `null` or omit `insurance_plan_code` for no insurance plan. Valid plan codes
 
 ### Login
 
-Send JSON to `POST http://localhost:5004/login`:
+Send JSON to `POST http://localhost:5004/api/patients/login`:
 
 ```json
 {
@@ -80,17 +80,11 @@ Send JSON to `POST http://localhost:5004/login`:
 
 ### Get patient
 
-Open `GET http://localhost:5004/patients/1`.
+Open `GET http://localhost:5004/api/patients/1`.
 
 ### Update visits
 
-Send JSON to `PUT http://localhost:5004/visits`:
-
-```json
-{
-  "patient_id": 1
-}
-```
+Send `PUT http://localhost:5004/api/patients/1/visits` to increment patient 1's visit count.
 
 This increments `completed_visits` by one.
 

@@ -9,12 +9,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MediBook · Login</title>
+  <title>MediBook-21 · Login</title>
   <link rel="stylesheet" href="<%= ctx %>/css/style.css">
 </head>
 <body>
 <div class="wrap"><div class="card">
-  <h1>MediBook</h1>
+  <h1>MediBook-21</h1>
   <p class="sub">Log in to book your appointment</p>
 
   <% if (request.getAttribute("error") != null) { %>

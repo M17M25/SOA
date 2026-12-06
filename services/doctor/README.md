@@ -43,7 +43,7 @@ API Endpoints
 1. http://127.0.0.1:5002/health
 2. http://127.0.0.1:5002/api/doctors
 3. http://127.0.0.1:5002/api/doctors?specialty=ENT     # search by specialty
-4. http://127.0.0.1:5002/api/doctors\1     # get doctors by id
+4. http://127.0.0.1:5002/api/doctors/1     # get doctors by id
 5. http://127.0.0.1:5002/api/doctors/1/slots      # Get a doctor's available appointment slots.
 6. http://127.0.0.1:5002/api/doctors/1/slots?date=2026-12-27      ## Get a doctor's available appointment slots by date
 7. http://127.0.0.1:5002/api/slots/1         # get available slot by Doctor ID

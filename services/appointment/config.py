@@ -1,4 +1,4 @@
-TEAM_NUMBER = 1
+TEAM_NUMBER = 21
 
 DB_CONFIG = {
     "host": "localhost",

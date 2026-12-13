@@ -16,3 +16,15 @@ button:hover{background:#1d4ed8}
 .foot{text-align:center;margin-top:16px;font-size:14px;color:#64748b}
 a{color:#2563eb;text-decoration:none}
 .hint{font-size:12px;color:#94a3b8;margin-top:3px}
+
+/* ---- Phase 2: booking pages ---- */
+.wrap.wide{max-width:560px}
+table.bill{width:100%;border-collapse:collapse;margin:12px 0}
+table.bill td{padding:8px 0;border-bottom:1px solid #e2e8f0;font-size:15px}
+table.bill td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+table.bill tr.total td{font-weight:700;font-size:17px;border-bottom:0;border-top:2px solid #0f172a}
+table.bill tr.minus td:last-child{color:#166534}
+.who{color:#64748b;font-size:14px;margin:0 0 14px}
+textarea{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;font-family:inherit;resize:vertical}
+textarea:focus{outline:2px solid #2563eb;border-color:#2563eb}
+.btn-link{display:inline-block;margin-top:14px}

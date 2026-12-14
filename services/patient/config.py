@@ -9,6 +9,6 @@ DB_CONFIG = {
     "password": "clinic_pass_123",
 }
 
-BILLING_SERVICE_URL = "http://localhost:5003"
+BILLING_SERVICE_URL = "http://127.0.0.1:5003"
 BILLING_TIMEOUT = 3
 PATIENT_SERVICE_PORT = 5004

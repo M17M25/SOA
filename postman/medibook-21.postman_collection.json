@@ -2900,7 +2900,7 @@
     },
     {
       "key": "baseDoctor",
-      "value": "http://localhost:5002"
+      "value": "http://127.0.0.1:5002"
     },
     {
       "key": "doctorId",
@@ -2912,19 +2912,19 @@
     },
     {
       "key": "baseAppointment",
-      "value": "http://localhost:5001"
+      "value": "http://127.0.0.1:5001"
     },
     {
       "key": "baseBilling",
-      "value": "http://localhost:5003"
+      "value": "http://127.0.0.1:5003"
     },
     {
       "key": "basePatient",
-      "value": "http://localhost:5004"
+      "value": "http://127.0.0.1:5004"
     },
     {
       "key": "baseNotification",
-      "value": "http://localhost:5005"
+      "value": "http://127.0.0.1:5005"
     },
     {
       "key": "patientEmail",

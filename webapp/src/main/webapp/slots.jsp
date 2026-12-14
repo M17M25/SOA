@@ -1,5 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ page import="java.util.*, medibook.Html, medibook.Doctor, medibook.Slot" %>
+<%@ page import="java.util.*, medibook.Html, medibook.Doctor, medibook.Slot, medibook.Config" %>
 <%
     // Opened directly without a doctor? Back to the doctor list.
     if (request.getAttribute("doctor") == null) {
@@ -16,7 +16,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Available slots - MediBook-21</title>
+  <title>Available slots - <%= Html.esc(Config.CLINIC_NAME) %></title>
   <style>
     body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #1a2233; }
     .meta { color: #556; margin-top: 0; }

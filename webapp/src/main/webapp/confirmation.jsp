@@ -1,5 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ page import="medibook.Html, medibook.Confirmation, medibook.BookServlet" %>
+<%@ page import="medibook.Html, medibook.Confirmation, medibook.BookServlet, medibook.Config" %>
 <%
     String ctx = request.getContextPath();
     Confirmation c = (Confirmation) session.getAttribute(BookServlet.SESSION_CONFIRMATION);
@@ -14,7 +14,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Booking confirmed - MediBook-21</title>
+  <title>Booking confirmed - <%= Html.esc(Config.CLINIC_NAME) %></title>
   <link rel="stylesheet" href="<%= ctx %>/css/style.css">
 </head>
 <body>

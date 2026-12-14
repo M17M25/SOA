@@ -1,5 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ page import="medibook.Html, medibook.Fmt, medibook.Doctor, medibook.Slot, medibook.Quote" %>
+<%@ page import="medibook.Html, medibook.Fmt, medibook.Doctor, medibook.Slot, medibook.Quote, medibook.Config" %>
 <%
     String ctx = request.getContextPath();
     Doctor doctor = (Doctor) request.getAttribute("doctor");
@@ -16,7 +16,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Book appointment - MediBook-21</title>
+  <title>Book appointment - <%= Html.esc(Config.CLINIC_NAME) %></title>
   <link rel="stylesheet" href="<%= ctx %>/css/style.css">
 </head>
 <body>

@@ -1,4 +1,6 @@
 
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+
 import mysql.connector
 import requests
 from flask import Flask, jsonify, request
@@ -6,15 +8,6 @@ from flask import Flask, jsonify, request
 import config
 
 app = Flask(__name__)
-
-# Other service addresses
-APPOINTMENT_URL = "http://127.0.0.1:5001"
-PATIENT_URL = "http://127.0.0.1:5004"
-DOCTOR_URL = "http://127.0.0.1:5002"
-BILLING_URL = "http://127.0.0.1:5003"
-
-REQUEST_TIMEOUT = 20
-
 
 def error_response(status, code, message):
     return jsonify({
@@ -31,7 +24,7 @@ def get_db_connection():
 
 def fetch_service(url, service_name):
     try:
-        response = requests.get(url, timeout=REQUEST_TIMEOUT)
+        response = requests.get(url, timeout=config.REQUEST_TIMEOUT)
 
         if response.status_code == 404:
             raise ValueError(service_name + " not found")
@@ -108,7 +101,7 @@ def send_notification():
     try:
         # 1. Get appointment information
         appointment = fetch_service(
-            f"{APPOINTMENT_URL}/api/appointments/{appointment_id}",
+            f"{config.APPOINTMENT_URL}/api/appointments/{appointment_id}",
             "Appointment"
         )
 
@@ -118,25 +111,25 @@ def send_notification():
 
         # 2. Get patient information
         patient = fetch_service(
-            f"{PATIENT_URL}/api/patients/{patient_id}",
+            f"{config.PATIENT_URL}/api/patients/{patient_id}",
             "Patient"
         )
 
         # 3. Get doctor information
         doctor = fetch_service(
-            f"{DOCTOR_URL}/api/doctors/{doctor_id}",
+            f"{config.DOCTOR_URL}/api/doctors/{doctor_id}",
             "Doctor"
         )
 
         # 4. Get appointment slot information
         slot = fetch_service(
-            f"{DOCTOR_URL}/api/slots/{slot_id}",
+            f"{config.DOCTOR_URL}/api/slots/{slot_id}",
             "Appointment slot"
         )
 
         # 5. Get billing information
         invoice = fetch_service(
-            f"{BILLING_URL}/api/billing/invoices/{appointment_id}",
+            f"{config.BILLING_URL}/api/billing/invoices/{appointment_id}",
             "Invoice"
         )
 
@@ -147,35 +140,41 @@ def send_notification():
         doctor_name = doctor.get("name", "Doctor")
         appointment_date = slot.get("slot_date", "Not available")
         appointment_time = slot.get("start_time", "Not available")
-        total = invoice.get("total", "Not available")
+        try:
+            total = Decimal(str(invoice["total"])).quantize(
+                Decimal("0.01"), rounding=ROUND_HALF_UP
+            )
+        except (KeyError, InvalidOperation, TypeError, ValueError):
+            raise ConnectionError("Billing returned an invalid invoice total")
 
-        message = (
-            f"Hello {patient_name}, your appointment at {clinic_name} "
-            f"with Dr. {doctor_name} is scheduled for "
-            f"{appointment_date} at {appointment_time}. "
-            f"Invoice total: {total}. "
-            f"Appointment type: {notification_type}."
+        if doctor_name.startswith("Dr. "):
+            doctor_name = doctor_name[4:]
+        subject = f"[{clinic_name}] Appointment #{appointment_id} confirmed"
+        email_body = (
+            f"Dear {patient_name}, your appointment with Dr. {doctor_name} is on "
+            f"{appointment_date} at {appointment_time}, room {doctor.get('room', 'Not available')}. "
+            f"Amount due: {total:.2f} EGP."
+        )
+        sms_body = (
+            f"{clinic_name}: Appt #{appointment_id} confirmed {appointment_date} "
+            f"{appointment_time}. Pay {total:.2f} EGP."
         )
 
-        # Print EMAIL notification
-        print("\n========== EMAIL NOTIFICATION ==========")
-        print("To:", patient.get("email"))
-        print("Subject:", notification_type)
-        print("Message:", message)
-        print("========================================\n")
-
-        # Print SMS notification
-        print("\n=========== SMS NOTIFICATION ===========")
-        print("To:", patient.get("phone"))
-        print("Message:", message)
-        print("========================================\n")
+        print(f"EMAIL TO: {patient.get('email')}")
+        print(f"Subject: {subject}")
+        print(f"Body: {email_body}")
+        print(f"SMS TO: {patient.get('phone')} | {sms_body}")
 
         # Save both notifications in the database
         connection = get_db_connection()
         cursor = connection.cursor()
 
         try:
-            for channel in ("EMAIL", "SMS"):
+            messages = {
+                "EMAIL": f"Subject: {subject}\nBody: {email_body}",
+                "SMS": sms_body,
+            }
+            for channel, message in messages.items():
                 cursor.execute(
                     """
                     INSERT INTO notification_log

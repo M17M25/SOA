@@ -78,6 +78,24 @@ def load_slot(slot_id):
     return response.json(), None
 
 
+def load_doctor(doctor_id):
+    url = f"{config.DOCTOR_SERVICE_URL}/api/doctors/{doctor_id}"
+    response, failure = call_service("GET", url)
+    if failure or response is None:
+        return None, error_response(503, "SERVICE_UNAVAILABLE", "Doctor service is unavailable")
+    if response.status_code == 404:
+        return None, error_response(404, "NOT_FOUND", f"Doctor {doctor_id} not found")
+    if response.status_code != 200:
+        return None, error_response(503, "SERVICE_UNAVAILABLE", "Doctor service is unavailable")
+    try:
+        doctor = response.json()
+    except ValueError:
+        return None, error_response(503, "SERVICE_UNAVAILABLE", "Doctor service returned invalid data")
+    if not isinstance(doctor, dict) or not {"doctor_id", "name", "room"}.issubset(doctor):
+        return None, error_response(503, "SERVICE_UNAVAILABLE", "Doctor service returned invalid data")
+    return doctor, None
+
+
 def reserve_slot(slot_id):
     url = f"{config.DOCTOR_SERVICE_URL}/api/slots/{slot_id}/reserve"
     response, failure = call_service("PUT", url)
@@ -129,8 +147,15 @@ def create_invoice(appointment_id, patient_id, doctor_id, patient):
     }
     response, failure = call_service("POST", url, payload)
     if failure or response is None or response.status_code not in (200, 201):
-        return error_response(503, "SERVICE_UNAVAILABLE", "Billing service is unavailable")
-    return None
+        return None, error_response(503, "SERVICE_UNAVAILABLE", "Billing service is unavailable")
+    try:
+        invoice = response.json()
+    except ValueError:
+        return None, error_response(503, "SERVICE_UNAVAILABLE", "Billing service returned invalid invoice data")
+    required_fields = {"total", "insurance_covered", "booking_fee"}
+    if not isinstance(invoice, dict) or not required_fields.issubset(invoice):
+        return None, error_response(503, "SERVICE_UNAVAILABLE", "Billing service returned invalid invoice data")
+    return invoice, None
 
 
 def send_notification(appointment, patient):
@@ -243,6 +268,10 @@ def book_appointment():
     if slot.get("status") != "AVAILABLE":
         return error_response(409, "SLOT_NOT_AVAILABLE", f"Slot {slot_id} is not available")
 
+    doctor, doctor_error = load_doctor(doctor_id)
+    if doctor_error is not None:
+        return doctor_error
+
     reserve_error = reserve_slot(slot_id)
     if reserve_error is not None:
         return reserve_error
@@ -281,14 +310,34 @@ def book_appointment():
             return db_error
         return error_response(503, "SERVICE_UNAVAILABLE", "Database service unavailable")
 
-    billing_error = create_invoice(appointment_id, patient_id, doctor_id, patient)
+    invoice, billing_error = create_invoice(appointment_id, patient_id, doctor_id, patient)
     if billing_error is not None:
         release_slot(slot_id)
         mark_cancelled(appointment_id)
         return billing_error
 
     notification_status = send_notification(appointment, patient)
-    return jsonify(serialize_appointment(appointment, notification_status)), 201
+    response = {
+        "appointment_id": appointment_id,
+        "status": "CONFIRMED",
+        "doctor": {
+            "doctor_id": doctor_id,
+            "name": doctor["name"],
+            "room": doctor["room"],
+        },
+        "slot": {
+            "slot_id": slot_id,
+            "slot_date": slot.get("slot_date"),
+            "start_time": slot.get("start_time"),
+        },
+        "invoice": {
+            "total": invoice["total"],
+            "insurance_covered": invoice["insurance_covered"],
+            "booking_fee": invoice["booking_fee"],
+        },
+        "notification": notification_status,
+    }
+    return jsonify(response), 201
 
 
 @app.get("/api/appointments/<int:appointment_id>")
@@ -344,4 +393,4 @@ def list_appointments():
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5001, debug=True)
+    app.run(host="0.0.0.0", port=5001, debug=False)

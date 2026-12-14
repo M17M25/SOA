@@ -1808,6 +1808,56 @@
               }
             }
           }
+        },
+        {
+          "name": "ERROR: Doctor unavailable (503)",
+          "description": "Temporarily stop the Doctor service before sending this request, then restart it before continuing the collection.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 503\", function () { pm.response.to.have.status(503); });",
+                  "pm.test(\"Error body has the required format\", function () {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.error).to.be.an(\"object\");",
+                  "  pm.expect(b.error.code).to.eql(\"SERVICE_UNAVAILABLE\");",
+                  "  pm.expect(b.error.message).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseBilling}}/api/billing/quote",
+              "host": [
+                "{{baseBilling}}"
+              ],
+              "path": [
+                "api",
+                "billing",
+                "quote"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient_id\": {{patientId}},\n  \"doctor_id\": {{doctorId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         }
       ]
     },

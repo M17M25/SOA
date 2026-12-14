@@ -1,10 +1,6 @@
 package medibook;
 
-import com.google.gson.FieldNamingPolicy;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -24,9 +20,6 @@ public class BookServlet extends HttpServlet {
 
     public static final String SESSION_CONFIRMATION = "confirmation";
     private static final int MAX_REASON = 255;
-
-    private static final Gson GSON = new GsonBuilder()
-            .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES).create();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
@@ -73,53 +66,90 @@ public class BookServlet extends HttpServlet {
             return;
         }
 
-        AppointmentResult appt;
-        try {
-            appt = GSON.fromJson(r.body(), AppointmentResult.class);
-        } catch (JsonParseException e) {
-            appt = null;
-        }
-        if (appt == null || appt.getAppointmentId() <= 0) {
+        JsonObject booking = r.json();
+        if (booking == null || !booking.has("appointment_id")
+                || !booking.has("doctor") || !booking.get("doctor").isJsonObject()
+                || !booking.has("slot") || !booking.get("slot").isJsonObject()
+                || !booking.has("invoice") || !booking.get("invoice").isJsonObject()
+                || !hasFields(booking, "status", "notification")) {
             Errors.forward(req, resp, "Your booking was received but the reply was unreadable. "
                     + "Please check your appointments.");
             return;
         }
 
-        // Details for the confirmation page (best effort - the booking already succeeded)
-        String doctorName = "Doctor #" + doctorId;
-        String room = "-";
-        ApiClient.Response docRes = ApiClient.get(Config.DOCTOR_URL + "/api/doctors/" + doctorId);
-        if (docRes.ok()) {
-            try {
-                Doctor d = GSON.fromJson(docRes.body(), Doctor.class);
-                if (d != null) { doctorName = d.getName(); room = d.getRoom(); }
-            } catch (JsonParseException ignored) { }
+        JsonObject doctor = booking.getAsJsonObject("doctor");
+        JsonObject slot = booking.getAsJsonObject("slot");
+        JsonObject invoice = booking.getAsJsonObject("invoice");
+        if (!hasFields(doctor, "doctor_id", "name", "room")
+                || !hasFields(slot, "slot_id", "slot_date", "start_time")
+                || !hasFields(invoice, "total", "insurance_covered", "booking_fee")
+                || !isNumberField(booking, "appointment_id")
+                || !isStringField(booking, "status")
+                || !isStringField(booking, "notification")
+                || !isNumberField(doctor, "doctor_id")
+                || !isStringField(doctor, "name")
+                || !isStringField(doctor, "room")
+                || !isNumberField(slot, "slot_id")
+                || !isStringField(slot, "slot_date")
+                || !isStringField(slot, "start_time")
+                || !isNumberField(invoice, "total")
+                || !isNumberField(invoice, "insurance_covered")
+                || !isNumberField(invoice, "booking_fee")) {
+            Errors.forward(req, resp, "Your booking was received but the reply was unreadable. "
+                    + "Please check your appointments.");
+            return;
         }
 
-        String date = "-";
-        String time = "-";
-        ApiClient.Response slotRes = ApiClient.get(Config.DOCTOR_URL + "/api/slots/" + slotId);
-        if (slotRes.ok()) {
-            try {
-                Slot s = GSON.fromJson(slotRes.body(), Slot.class);
-                if (s != null) { date = s.getDateDisplay(); time = s.getTimeDisplay(); }
-            } catch (JsonParseException ignored) { }
+        int appointmentId;
+        double total;
+        String notification;
+        try {
+            appointmentId = booking.get("appointment_id").getAsInt();
+            total = invoice.get("total").getAsDouble();
+            notification = booking.get("notification").getAsString();
+        } catch (IllegalStateException | NumberFormatException e) {
+            Errors.forward(req, resp, "Your booking was received but the reply was unreadable. "
+                    + "Please check your appointments.");
+            return;
+        }
+        if (appointmentId <= 0 || !"CONFIRMED".equals(booking.get("status").getAsString())
+                || !("SENT".equals(notification) || "FAILED".equals(notification))) {
+            Errors.forward(req, resp, "Your booking was received but the reply was unreadable. "
+                    + "Please check your appointments.");
+            return;
         }
 
-        Double total = null;
-        ApiClient.Response invRes = ApiClient.get(
-                Config.BILLING_URL + "/api/billing/invoices/" + appt.getAppointmentId());
-        if (invRes.ok()) {
-            JsonObject inv = invRes.json();
-            if (inv != null && inv.has("total") && inv.get("total").isJsonPrimitive()) {
-                try { total = inv.get("total").getAsDouble(); } catch (NumberFormatException ignored) { }
-            }
-        }
+        String doctorName = stringField(doctor, "name", "Doctor #" + doctorId);
+        String room = stringField(doctor, "room", "-");
+        String date = stringField(slot, "slot_date", "-");
+        String time = stringField(slot, "start_time", "-");
 
-        Confirmation c = new Confirmation(appt.getAppointmentId(), doctorName, room, date, time,
-                total, appt.getReason() != null ? appt.getReason() : reason,
-                appt.getNotificationStatus());
+        Confirmation c = new Confirmation(appointmentId, doctorName, room, date, time,
+                total, reason, notification);
         req.getSession().setAttribute(SESSION_CONFIRMATION, c);
         resp.sendRedirect(req.getContextPath() + "/confirmation.jsp");
+    }
+
+    private static String stringField(JsonObject object, String field, String fallback) {
+        return object.has(field) && !object.get(field).isJsonNull()
+                ? object.get(field).getAsString()
+                : fallback;
+    }
+
+    private static boolean hasFields(JsonObject object, String... fields) {
+        for (String field : fields) {
+            if (!object.has(field) || object.get(field).isJsonNull()) return false;
+        }
+        return true;
+    }
+
+    private static boolean isNumberField(JsonObject object, String field) {
+        return object.has(field) && object.get(field).isJsonPrimitive()
+                && object.get(field).getAsJsonPrimitive().isNumber();
+    }
+
+    private static boolean isStringField(JsonObject object, String field) {
+        return object.has(field) && object.get(field).isJsonPrimitive()
+                && object.get(field).getAsJsonPrimitive().isString();
     }
 }

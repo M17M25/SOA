@@ -1,5 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ page import="java.util.*, medibook.Html, medibook.Doctor" %>
+<%@ page import="java.util.*, medibook.Html, medibook.Doctor, medibook.Config" %>
 <%
     // Opened directly? Go through the servlet first.
     if (request.getAttribute("loaded") == null) {
@@ -16,7 +16,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Doctors - MediBook-21</title>
+  <title>Doctors - <%= Html.esc(Config.CLINIC_NAME) %></title>
   <style>
     body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #1a2233; }
     h1 { margin-bottom: .25rem; }

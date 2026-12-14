@@ -9,13 +9,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MediBook-21 · Register</title>
+  <title><%= Html.esc(Config.CLINIC_NAME) %> · Register</title>
   <link rel="stylesheet" href="<%= ctx %>/css/style.css">
 </head>
 <body>
 <div class="wrap"><div class="card">
   <h1>Create account</h1>
-  <p class="sub">Register as a MediBook-21 patient</p>
+  <p class="sub">Register as a <%= Html.esc(Config.CLINIC_NAME) %> patient</p>
 
   <% if (request.getAttribute("error") != null) { %>
     <div class="alert err"><%= Html.esc(request.getAttribute("error")) %></div>

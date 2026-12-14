@@ -1,5 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ page import="medibook.Html" %>
+<%@ page import="medibook.Html, medibook.Config" %>
 <%
     String msg = request.getParameter("msg");
     String ctx = request.getContextPath();
@@ -9,12 +9,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MediBook-21 · Login</title>
+  <title><%= Html.esc(Config.CLINIC_NAME) %> · Login</title>
   <link rel="stylesheet" href="<%= ctx %>/css/style.css">
 </head>
 <body>
 <div class="wrap"><div class="card">
-  <h1>MediBook-21</h1>
+  <h1><%= Html.esc(Config.CLINIC_NAME) %></h1>
   <p class="sub">Log in to book your appointment</p>
 
   <% if (request.getAttribute("error") != null) { %>

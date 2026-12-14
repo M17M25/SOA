@@ -1,5 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" isErrorPage="true" %>
-<%@ page import="medibook.Html" %>
+<%@ page import="medibook.Html, medibook.Config" %>
 <%
     String ctx = request.getContextPath();
     Integer code = (Integer) request.getAttribute("jakarta.servlet.error.status_code");
@@ -14,7 +14,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MediBook-21 · Error</title>
+  <title><%= Html.esc(Config.CLINIC_NAME) %> · Error</title>
   <link rel="stylesheet" href="<%= ctx %>/css/style.css">
 </head>
 <body>

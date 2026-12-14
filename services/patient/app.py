@@ -289,4 +289,4 @@ def update_visits(patient_id):
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=config.PATIENT_SERVICE_PORT, debug=True)
+    app.run(host="0.0.0.0", port=config.PATIENT_SERVICE_PORT, debug=False)

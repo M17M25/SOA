@@ -4,6 +4,9 @@ package medibook;
 public final class Config {
     private Config() {}
 
+    public static final int TEAM_NUMBER = 21;
+    public static final String CLINIC_NAME = "MediBook-" + TEAM_NUMBER;
+
     // Backend microservices (Python/Flask)
     public static final String APPOINTMENT_URL  = env("APPOINTMENT_URL",  "http://127.0.0.1:5001");
     public static final String DOCTOR_URL       = env("DOCTOR_URL",       "http://127.0.0.1:5002");
@@ -13,7 +16,7 @@ public final class Config {
 
     // HTTP timeouts (seconds)
     public static final int CONNECT_TIMEOUT_SEC = 3;
-    public static final int REQUEST_TIMEOUT_SEC = 40;
+    public static final int REQUEST_TIMEOUT_SEC = 3;
 
     // Session attribute keys (shared with Member 5 + Phase 2-3 pages)
     public static final String SESSION_PATIENT_ID   = "patient_id";

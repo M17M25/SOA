@@ -16,6 +16,21 @@ def error_response(code, message, status):
     }), status
 
 
+@app.errorhandler(404)
+def not_found(_error):
+    return error_response("NOT_FOUND", "Resource not found", 404)
+
+
+@app.errorhandler(405)
+def method_not_allowed(_error):
+    return error_response("METHOD_NOT_ALLOWED", "Method not allowed", 405)
+
+
+@app.errorhandler(500)
+def internal_error(_error):
+    return error_response("INTERNAL_ERROR", "Internal server error", 500)
+
+
 # Database connection
 def get_db_connection():
 
@@ -329,6 +344,6 @@ def release_slot(slot_id):
 
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5002, debug=True)
+    app.run(host='0.0.0.0', port=5002, debug=False)
 
 

@@ -46,9 +46,9 @@ def get_doctors():
 
     if connection is None:
         return  error_response(
-            "INTERNAL_SERVER_ERROR",
-            "Database connection failed",
-            500
+            "SERVICE_UNAVAILABLE",
+            "Database service unavailable",
+            503
         )
 
     cursor = connection.cursor(dictionary=True)
@@ -82,9 +82,9 @@ def get_doctor(doctor_id):
 
     if connection is None:
         return  error_response(
-            "INTERNAL_SERVER_ERROR",
-            "Database connection failed",
-            500
+            "SERVICE_UNAVAILABLE",
+            "Database service unavailable",
+            503
         )
 
     cursor = connection.cursor(dictionary=True)
@@ -119,9 +119,9 @@ def get_doctor_slots(doctor_id):
 
     if connection is None:
         return  error_response(
-            "INTERNAL_SERVER_ERROR",
-            "Database connection failed",
-            500
+            "SERVICE_UNAVAILABLE",
+            "Database service unavailable",
+            503
         )
 
     cursor = connection.cursor(dictionary=True)
@@ -189,9 +189,9 @@ def get_slot(slot_id):
 
     if connection is None:
         return  error_response(
-            "INTERNAL_SERVER_ERROR",
-            "Database connection failed",
-            500
+            "SERVICE_UNAVAILABLE",
+            "Database service unavailable",
+            503
         )
 
     cursor = connection.cursor(dictionary=True)
@@ -227,9 +227,9 @@ def reserve_slot(slot_id):
 
     if connection is None:
         return  error_response(
-            "INTERNAL_SERVER_ERROR",
-            "Database connection failed",
-            500
+            "SERVICE_UNAVAILABLE",
+            "Database service unavailable",
+            503
         )
 
     cursor = connection.cursor(dictionary=True)
@@ -283,9 +283,9 @@ def release_slot(slot_id):
 
     if connection is None:
         return error_response(
-            "INTERNAL_SERVER_ERROR",
-            "Database connection failed",
-            500
+            "SERVICE_UNAVAILABLE",
+            "Database service unavailable",
+            503
         )
 
     cursor = connection.cursor(dictionary=True)

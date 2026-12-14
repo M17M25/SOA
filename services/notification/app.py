@@ -13,7 +13,7 @@ PATIENT_URL = "http://localhost:5004"
 DOCTOR_URL = "http://localhost:5002"
 BILLING_URL = "http://localhost:5003"
 
-REQUEST_TIMEOUT = 3
+REQUEST_TIMEOUT = 20
 
 
 def error_response(status, code, message):
@@ -205,7 +205,8 @@ def send_notification():
             "message": "Notifications sent successfully",
             "appointment_id": appointment_id,
             "patient_id": patient_id,
-            "notifications_sent": ["EMAIL", "SMS"]
+            "notifications_sent": ["EMAIL", "SMS"],
+            "logged": 2
         }), 201
 
     except ValueError as error:

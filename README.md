@@ -29,7 +29,7 @@ Replace each name and ID placeholder before submission.
 
 | Member | Owned services | Owned JSP pages |
 | --- | --- | --- |
-| [Member 1 Name - ID] | Billing (5003), Patient (5004) | None |
+| [Mustafa Abdelarhim Hassan Alshaikh - 20230805 ] | Billing (5003), Patient (5004) | None |
 | [Member 2 Name - ID] | Appointment (5001) | None |
 | [Member 3 Name - ID] | Doctor (5002) | None |
 | [Member 4 Name - ID] | Notification (5005) | None |

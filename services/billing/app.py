@@ -313,16 +313,60 @@ def get_invoice(appointment_id):
         if invoice is None:
             return error_response(404, "NOT_FOUND", "Invoice not found")
 
-        for field in (
-            "consultation_fee",
-            "loyalty_discount",
-            "insurance_covered",
-            "booking_fee",
-            "total",
-        ):
-            invoice[field] = float(invoice[field])
-        invoice["created_at"] = invoice["created_at"].isoformat()
-        return jsonify(invoice)
+        return jsonify(serialize_invoice(invoice))
+    except mysql.connector.Error:
+        return error_response(503, "SERVICE_UNAVAILABLE", "Database service unavailable")
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if connection is not None:
+            connection.close()
+
+
+def serialize_invoice(invoice):
+    for field in (
+        "consultation_fee",
+        "loyalty_discount",
+        "insurance_covered",
+        "booking_fee",
+        "total",
+    ):
+        invoice[field] = float(invoice[field])
+    invoice["created_at"] = invoice["created_at"].isoformat()
+    return invoice
+
+
+@app.put("/api/billing/invoices/<int:appointment_id>/cancel")
+def cancel_invoice(appointment_id):
+    connection = None
+    cursor = None
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute(
+            """
+            SELECT invoice_id, appointment_id, patient_id, consultation_fee,
+                   loyalty_discount, insurance_covered, booking_fee, total,
+                   status, created_at
+            FROM invoices
+            WHERE appointment_id = %s
+            FOR UPDATE
+            """,
+            (appointment_id,),
+        )
+        invoice = cursor.fetchone()
+        if invoice is None:
+            return error_response(404, "NOT_FOUND", "Invoice not found")
+        if invoice["status"] == "CANCELLED":
+            return error_response(409, "INVALID_STATUS", "Invoice is already cancelled")
+
+        cursor.execute(
+            "UPDATE invoices SET status = 'CANCELLED' WHERE appointment_id = %s",
+            (appointment_id,),
+        )
+        connection.commit()
+        invoice["status"] = "CANCELLED"
+        return jsonify(serialize_invoice(invoice)), 200
     except mysql.connector.Error:
         return error_response(503, "SERVICE_UNAVAILABLE", "Database service unavailable")
     finally:

@@ -246,6 +246,64 @@ def get_patient(patient_id):
             connection.close()
 
 
+@app.get("/api/patients/<int:patient_id>/appointments")
+def get_patient_appointments(patient_id):
+    connection = None
+    cursor = None
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute(
+            """
+            SELECT patient_id, name, email, phone, insurance_plan_code,
+                   completed_visits
+            FROM patients
+            WHERE patient_id = %s
+            """,
+            (patient_id,),
+        )
+        patient = cursor.fetchone()
+        if patient is None:
+            return error_response(404, "NOT_FOUND", "Patient not found")
+    except mysql.connector.Error:
+        return error_response(503, "DATABASE_UNAVAILABLE", "Database service unavailable")
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if connection is not None and connection.is_connected():
+            connection.close()
+
+    try:
+        response = requests.get(
+            f"{config.APPOINTMENT_SERVICE_URL}/api/appointments",
+            params={"patient_id": patient_id},
+            timeout=config.APPOINTMENT_TIMEOUT,
+        )
+        if response.status_code != 200:
+            return error_response(
+                503,
+                "SERVICE_UNAVAILABLE",
+                "Appointment service is unavailable",
+            )
+        appointments = response.json()
+    except (requests.RequestException, ValueError):
+        return error_response(
+            503,
+            "SERVICE_UNAVAILABLE",
+            "Appointment service is unavailable",
+        )
+
+    if not isinstance(appointments, list):
+        return error_response(
+            503,
+            "SERVICE_UNAVAILABLE",
+            "Appointment service is unavailable",
+        )
+
+    patient["appointments"] = appointments
+    return jsonify(patient), 200
+
+
 @app.put("/api/patients/<int:patient_id>/visits")
 def update_visits(patient_id):
 

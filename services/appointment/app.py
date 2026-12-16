@@ -158,24 +158,20 @@ def create_invoice(appointment_id, patient_id, doctor_id, patient):
     return invoice, None
 
 
-def send_notification(appointment, patient):
-    url = f"{config.NOTIFICATION_SERVICE_URL}/api/notifications"
-    reason = appointment["reason"] or "General consultation"
+
+def send_notification(appointment, notification_type):
+    url = f"{config.NOTIFICATION_SERVICE_URL}/api/notifications/send"
+
     payload = {
         "appointment_id": appointment["appointment_id"],
-        "patient_id": appointment["patient_id"],
-        "channel": "EMAIL",
-        "type": "BOOKING_CONFIRMATION",
-        "email": patient.get("email"),
-        "phone": patient.get("phone"),
-        "message": (
-            f"Appointment {appointment['appointment_id']} is confirmed for {patient.get('name')}. "
-            f"Reason: {reason}."
-        ),
+        "type": notification_type
     }
+
     response, failure = call_service("POST", url, payload)
+
     if failure or response is None or response.status_code not in (200, 201):
         return "FAILED"
+
     return "SENT"
 
 
@@ -316,7 +312,7 @@ def book_appointment():
         mark_cancelled(appointment_id)
         return billing_error
 
-    notification_status = send_notification(appointment, patient)
+    notification_status = send_notification(appointment, "CONFIRMED")
     response = {
         "appointment_id": appointment_id,
         "status": "CONFIRMED",
@@ -390,6 +386,82 @@ def list_appointments():
             cursor.close()
         if connection is not None and connection.is_connected():
             connection.close()
+
+@app.put("/api/appointments/<int:appointment_id>/cancel")
+def cancel_appointment(appointment_id):
+
+    if appointment_id <= 0:
+        return error_response(400, "VALIDATION_ERROR", "Invalid appointment ID")
+
+    appointment, db_error = fetch_appointment(appointment_id)
+
+    if db_error is not None:
+        return db_error
+
+    if appointment is None:
+        return error_response(404, "NOT_FOUND", "Appointment not found")
+
+    if appointment["status"] != "CONFIRMED":
+        return error_response(
+            409, "INVALID_STATUS", "Only confirmed appointments can be cancelled"
+        )
+
+    # Release the slot first
+    slot_id = appointment["slot_id"]
+    url = f"{config.DOCTOR_SERVICE_URL}/api/slots/{slot_id}/release"
+
+    response, failure = call_service("PUT", url)
+
+    if failure or response is None:
+        return error_response(503, "SERVICE_UNAVAILABLE", "Doctor service is unavailable")
+
+    if response.status_code != 200:
+        return error_response(503, "SERVICE_UNAVAILABLE", "Could not release appointment slot")
+
+    # Update appointment status
+    connection = None
+    cursor = None
+
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor()
+
+        cursor.execute(
+            """
+            UPDATE appointments
+            SET status = 'CANCELLED'
+            WHERE appointment_id = %s AND status = 'CONFIRMED'
+            """,
+            (appointment_id,)
+        )
+
+        if cursor.rowcount == 0:
+            connection.rollback()
+            return error_response(409, "INVALID_STATUS", "Appointment could not be cancelled")
+
+        connection.commit()
+
+    except mysql.connector.Error:
+        if connection is not None and connection.is_connected():
+            connection.rollback()
+        return error_response(503, "SERVICE_UNAVAILABLE", "Database service unavailable")
+
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if connection is not None and connection.is_connected():
+            connection.close()
+
+    appointment["status"] = "CANCELLED"
+    notification_status = send_notification(appointment, "CANCELLED")
+
+    return jsonify({
+        "message": "Appointment cancelled successfully",
+        "appointment_id": appointment_id,
+        "status": "CANCELLED",
+        "slot_released": True,
+        "notification": notification_status
+    }), 200
 
 
 if __name__ == "__main__":

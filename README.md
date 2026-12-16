@@ -30,7 +30,7 @@ Replace each name and ID placeholder before submission.
 | Member | Owned services | Owned JSP pages |
 | --- | --- | --- |
 | [Mustafa Abdelarhim Hassan Alshaikh - 20230805 ] | Billing (5003), Patient (5004) | None |
-| [Member 2 Name - ID] | Appointment (5001) | None |
+| [Member 2 Matem Mariak Kom Matem - 20180406] | Appointment (5001) | None |
 | [Member 3 Name - ID] | Doctor (5002) | None |
 | [Member 4 Name - ID] | Notification (5005) | None |
 | [Member 5 Name - ID] | Java web application (Tomcat) | `register.jsp`, `login.jsp`, `index.jsp`, `slots.jsp`, `book.jsp`, `confirmation.jsp`, `error.jsp` |

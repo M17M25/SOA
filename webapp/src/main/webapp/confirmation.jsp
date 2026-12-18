@@ -37,6 +37,7 @@
   </table>
 
   <a href="<%= ctx %>/doctors">&larr; Book another appointment</a>
+  &nbsp;&middot;&nbsp; <a href="<%= ctx %>/my-appointments">My appointments</a>
   &nbsp;&middot;&nbsp; <a href="<%= ctx %>/logout">Log out</a>
 </div></div>
 </body>

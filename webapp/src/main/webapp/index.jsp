@@ -33,7 +33,7 @@
 <body>
   <div class="top">
     <h1>Our doctors</h1>
-    <a href="<%= ctx %>/logout">Log out</a>
+    <span><a href="<%= ctx %>/my-appointments">My appointments</a> &nbsp;&middot;&nbsp; <a href="<%= ctx %>/logout">Log out</a></span>
   </div>
   <p>Choose a doctor to see free appointment slots.</p>
 

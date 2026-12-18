@@ -33,7 +33,7 @@ Replace each name and ID placeholder before submission.
 | [Member 2 Matem Mariak Kom Matem - 20180406] | Appointment (5001) | None |
 | [Member 3 Name - ID] | Doctor (5002) | None |
 | [Member 4 Name - ID] | Notification (5005) | None |
-| [Member 5 Name - ID] | Java web application (Tomcat) | `register.jsp`, `login.jsp`, `index.jsp`, `slots.jsp`, `book.jsp`, `confirmation.jsp`, `error.jsp` |
+| [Member 5 ElMoatasem Ahmed ElSayed Azzam - 20230065] | Web app (Tomcat): doctor browse + doctor dashboard; Postman collection & end-to-end QA | `index.jsp` + `DoctorServlet`, `slots.jsp` + `SlotServlet` (linked to `QuoteServlet` in Phase 2), `doctor.jsp` + `DoctorDashboardServlet` (Phase 3); `postman/medibook-21.postman_collection.json` |
 
 ## Services and ports
 

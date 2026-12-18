@@ -6,6 +6,8 @@ import requests
 import config
 
 app = Flask(__name__)
+HTTP = requests.Session()
+HTTP.trust_env = False
 
 
 def error_response(status, code, message):
@@ -23,28 +25,25 @@ def get_db_connection():
 
 def fetch_service(url, service_name):
     try:
-        response = requests.get(
-            url,
-            timeout=config.REQUEST_TIMEOUT
-        )
+        with HTTP.get(url, timeout=config.REQUEST_TIMEOUT) as response:
+            if response.status_code == 404:
+                raise ValueError(f"{service_name} record not found")
+
+            if response.status_code >= 400:
+                raise ConnectionError(
+                    f"{service_name} service returned HTTP {response.status_code}"
+                )
+
+            try:
+                result = response.json()
+            except ValueError as error:
+                raise ConnectionError(
+                    f"{service_name} returned invalid JSON"
+                ) from error
     except requests.RequestException as error:
+        app.logger.warning("Request to %s failed: %s", url, error)
         raise ConnectionError(
             f"{service_name} service is unavailable"
-        ) from error
-
-    if response.status_code == 404:
-        raise ValueError(f"{service_name} record not found")
-
-    if response.status_code >= 400:
-        raise ConnectionError(
-            f"{service_name} service returned HTTP {response.status_code}"
-        )
-
-    try:
-        result = response.json()
-    except ValueError as error:
-        raise ConnectionError(
-            f"{service_name} returned invalid JSON"
         ) from error
 
     if not isinstance(result, dict):
@@ -113,6 +112,16 @@ def send_notification():
             "Appointment slot"
         )
 
+        invoice_total = None
+        if notification_type == "CONFIRMED":
+            invoice = fetch_service(
+                f"{config.BILLING_URL}/api/billing/invoices/{appointment_id}",
+                "Billing"
+            )
+            invoice_total = invoice.get("total")
+            if not isinstance(invoice_total, (int, float)):
+                raise ConnectionError("Billing returned invalid invoice data")
+
         clinic_name = f"MediBook-{config.TEAM_NUMBER}"
         patient_name = patient.get("name", "Patient")
         doctor_name = doctor.get("name", "Doctor")
@@ -133,6 +142,10 @@ def send_notification():
                 f"{clinic_name}: Appointment #{appointment_id} confirmed "
                 f"for {appointment_date} at {appointment_time}."
             )
+            if invoice_total is not None:
+                total_text = f"{invoice_total:.2f} EGP"
+                email_body += f" Invoice total: {total_text}."
+                sms_body += f" Invoice total: {total_text}."
 
         elif notification_type == "CANCELLED":
             subject = f"[{clinic_name}] Appointment #{appointment_id} cancelled"
@@ -219,11 +232,11 @@ def send_notification():
     except ValueError as error:
         return error_response(404, "NOT_FOUND", str(error))
 
-    except (ConnectionError, KeyError):
+    except (ConnectionError, KeyError) as error:
         return error_response(
             503,
             "SERVICE_UNAVAILABLE",
-            "A required service is unavailable or returned incomplete data"
+            str(error)
         )
 
     except (mysql.connector.Error, requests.RequestException):
@@ -234,4 +247,4 @@ def send_notification():
         )
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5005, debug=False)
+    app.run(host="0.0.0.0", port=5005, debug=False, threaded=False)

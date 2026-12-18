@@ -10,6 +10,8 @@ import config
 
 
 app = Flask(__name__)
+HTTP = requests.Session()
+HTTP.trust_env = False
 
 
 # Return errors in the same format used by the Billing Service.
@@ -71,8 +73,12 @@ def validate_insurance_plan(plan_code):
     url = f"{config.BILLING_SERVICE_URL}/api/billing/plans/{code}"
 
     try:
-        response = requests.get(url, timeout=config.BILLING_TIMEOUT)
-    except requests.RequestException:
+        response = HTTP.get(
+            url,
+            timeout=config.BILLING_TIMEOUT,
+        )
+    except requests.RequestException as error:
+        app.logger.warning("Request to %s failed: %s", url, error)
         return None, error_response(
             503, "SERVICE_UNAVAILABLE", "Billing service is unavailable"
         )
@@ -274,7 +280,7 @@ def get_patient_appointments(patient_id):
             connection.close()
 
     try:
-        response = requests.get(
+        response = HTTP.get(
             f"{config.APPOINTMENT_SERVICE_URL}/api/appointments",
             params={"patient_id": patient_id},
             timeout=config.APPOINTMENT_TIMEOUT,
@@ -286,7 +292,8 @@ def get_patient_appointments(patient_id):
                 "Appointment service is unavailable",
             )
         appointments = response.json()
-    except (requests.RequestException, ValueError):
+    except (requests.RequestException, ValueError) as error:
+        app.logger.warning("Request to %s failed: %s", config.APPOINTMENT_SERVICE_URL, error)
         return error_response(
             503,
             "SERVICE_UNAVAILABLE",

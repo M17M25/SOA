@@ -8,6 +8,8 @@ import config
 
 
 app = Flask(__name__)
+HTTP = requests.Session()
+HTTP.trust_env = False
 CENT = Decimal("0.01")
 ROUNDING = ROUND_HALF_UP
 
@@ -65,24 +67,24 @@ def load_insurance_plan(plan_code):
 
 def fetch_service_resource(url, service_name):
     try:
-        response = requests.get(url, timeout=3)
-    except requests.RequestException:
+        with HTTP.get(url, timeout=3) as response:
+            if response.status_code == 404:
+                raise BillingError(404, "NOT_FOUND", service_name + " not found")
+            if response.status_code != 200:
+                raise BillingError(
+                    503, "SERVICE_UNAVAILABLE", service_name + " service unavailable"
+                )
+
+            try:
+                result = response.json()
+            except (ValueError, requests.RequestException):
+                raise BillingError(
+                    503, "SERVICE_UNAVAILABLE", service_name + " returned invalid data"
+                )
+    except requests.RequestException as error:
+        app.logger.warning("Request to %s failed: %s", url, error)
         raise BillingError(
             503, "SERVICE_UNAVAILABLE", service_name + " service unavailable"
-        )
-
-    if response.status_code == 404:
-        raise BillingError(404, "NOT_FOUND", service_name + " not found")
-    if response.status_code != 200:
-        raise BillingError(
-            503, "SERVICE_UNAVAILABLE", service_name + " service unavailable"
-        )
-
-    try:
-        result = response.json()
-    except (ValueError, requests.RequestException):
-        raise BillingError(
-            503, "SERVICE_UNAVAILABLE", service_name + " returned invalid data"
         )
     if not isinstance(result, dict):
         raise BillingError(
@@ -377,4 +379,4 @@ def cancel_invoice(appointment_id):
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5003, debug=False)
+    app.run(host="0.0.0.0", port=5003, debug=False, threaded=False)

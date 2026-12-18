@@ -2,7 +2,7 @@
 TEAM_NUMBER = 21
 
 DB_CONFIG = {
-    "host": "localhost",
+    "host": "127.0.0.1",
     "port": 3306,
     "database": "clinic_system",
     "user": "clinic_user",

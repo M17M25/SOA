@@ -7,6 +7,8 @@ import requests
 import config
 
 app = Flask(__name__)
+HTTP = requests.Session()
+HTTP.trust_env = False
 
 
 def error_response(status, code, message):
@@ -49,8 +51,14 @@ def positive_int(value):
 
 def call_service(method, url, payload=None):
     try:
-        return requests.request(method, url, json=payload, timeout=config.REQUEST_TIMEOUT), None
-    except requests.RequestException:
+        return HTTP.request(
+            method,
+            url,
+            json=payload,
+            timeout=config.REQUEST_TIMEOUT,
+        ), None
+    except requests.RequestException as error:
+        app.logger.warning("Service request to %s failed: %s", url, error)
         return None, "unavailable"
 
 

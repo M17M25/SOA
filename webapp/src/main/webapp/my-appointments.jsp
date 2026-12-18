@@ -23,7 +23,7 @@
 <div class="wrap xwide"><div class="card">
   <div class="topbar">
     <h1>My appointments</h1>
-    <span><a href="<%= ctx %>/doctors">Book new</a> &middot; <a href="<%= ctx %>/logout">Log out</a></span>
+    <span><a href="<%= ctx %>/doctors">Book new</a> &middot; <a href="<%= ctx %>/doctor">Doctor Dashboard</a> &middot; <a href="<%= ctx %>/logout">Log out</a></span>
   </div>
 
   <% if (flash != null) { %>

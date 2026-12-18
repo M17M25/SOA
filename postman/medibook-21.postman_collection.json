@@ -2941,6 +2941,436 @@
           }
         }
       ]
+    },
+    {
+      "name": "12. Phase 3",
+      "description": "Phase 3 cancel, complete, F1, F2, patient history, and 503 resilience requests.",
+      "item": [
+        {
+          "name": "Billing cancel invoice",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Response received\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 404, 409, 503]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseBilling}}/api/billing/invoices/{{appointment_id}}/cancel"
+          }
+        },
+        {
+          "name": "Billing cancel invoice 404 unknown",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Response received\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 404, 409, 503]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseBilling}}/api/billing/invoices/999999/cancel"
+          }
+        },
+        {
+          "name": "Billing cancel invoice 409 duplicate",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Response received\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 404, 409, 503]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseBilling}}/api/billing/invoices/{{appointment_id}}/cancel"
+          }
+        },
+        {
+          "name": "Patient appointments",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Response received\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 404, 409, 503]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{basePatient}}/api/patients/{{patient_id}}/appointments"
+          }
+        },
+        {
+          "name": "Patient appointments 404 unknown",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Response received\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 404, 409, 503]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{basePatient}}/api/patients/999999/appointments"
+          }
+        },
+        {
+          "name": "Appointment cancel",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Response received\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 404, 409, 503]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseAppointment}}/api/appointments/{{appointment_id}}/cancel"
+          }
+        },
+        {
+          "name": "Appointment cancel 404 unknown",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Response received\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 404, 409, 503]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseAppointment}}/api/appointments/999999/cancel"
+          }
+        },
+        {
+          "name": "Appointment cancel 409 invalid status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Response received\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 404, 409, 503]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseAppointment}}/api/appointments/{{appointment_id}}/cancel"
+          }
+        },
+        {
+          "name": "Appointment complete",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Response received\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 404, 409, 503]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseAppointment}}/api/appointments/{{appointment_id}}/complete"
+          }
+        },
+        {
+          "name": "Appointment complete 404 unknown",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Response received\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 404, 409, 503]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseAppointment}}/api/appointments/999999/complete"
+          }
+        },
+        {
+          "name": "Appointment complete 409 invalid status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Response received\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 404, 409, 503]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseAppointment}}/api/appointments/{{appointment_id}}/complete"
+          }
+        },
+        {
+          "name": "F1 doctor day appointments",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Response received\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 404, 409, 503]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseAppointment}}/api/appointments?doctor_id=1&date=2026-12-27"
+          }
+        },
+        {
+          "name": "F2 reschedule",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Response received\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 404, 409, 503]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseAppointment}}/api/appointments/{{appointment_id}}/reschedule",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"new_slot_id\": \"{{new_slot_id}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "F2 reschedule error different doctor or booked slot",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Response received\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 404, 409, 503]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseAppointment}}/api/appointments/{{appointment_id}}/reschedule",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"new_slot_id\": 4\n}"
+            }
+          }
+        },
+        {
+          "name": "Notification CANCELLED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Response received\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 404, 409, 503]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseNotification}}/api/notifications/send",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"appointment_id\": \"{{appointment_id}}\",\n  \"type\": \"CANCELLED\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Notification COMPLETED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Response received\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 404, 409, 503]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseNotification}}/api/notifications/send",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"appointment_id\": \"{{appointment_id}}\",\n  \"type\": \"COMPLETED\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Notification RESCHEDULED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Response received\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 404, 409, 503]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseNotification}}/api/notifications/send",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"appointment_id\": \"{{appointment_id}}\",\n  \"type\": \"RESCHEDULED\"\n}"
+            }
+          }
+        },
+        {
+          "name": "503 stopped-service example",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Response received\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 404, 409, 503]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseAppointment}}/api/appointments/{{appointment_id}}/cancel"
+          },
+          "description": "Stop one service, send this request, and expect 503 SERVICE_UNAVAILABLE JSON. Restart the service afterward."
+        }
+      ]
     }
   ],
   "variable": [

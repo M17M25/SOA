@@ -7,7 +7,7 @@ NOTIFICATION_SERVICE_URL = "http://127.0.0.1:5005"
 REQUEST_TIMEOUT = 3
 
 DB_CONFIG = {
-    "host": "localhost",
+    "host": "127.0.0.1",
     "port": 3306,
     "database": "clinic_system",
     "user": "clinic_user",
